@@ -1,275 +1,45 @@
-
-<!DOCTYPE html>
-<html lang="pt-BR">
+<!DOCTYPE HTML>
+<html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>LOVE BET</title>
-
-<style>
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  background: #170b20;
-  color: white;
-  font-family: Arial, sans-serif;
-}
-
-header {
-  background: #24112f;
-  padding: 20px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  border-bottom: 2px solid #c99b36;
-}
-
-.logo {
-  color: #f4cc61;
-  font-size: 27px;
-  font-weight: bold;
-}
-
-.saldo {
-  background: #392047;
-  padding: 10px;
-  border-radius: 10px;
-  color: #f4cc61;
-}
-
-.banner {
-  margin: 15px;
-  padding: 25px;
-  border-radius: 15px;
-  background: linear-gradient(120deg,#49215e,#171020);
-  text-align: center;
-}
-
-.banner h1 {
-  color: #f4cc61;
-}
-
-h2 {
-  margin: 20px 15px;
-  color: #f4cc61;
-}
-
-.jogos {
-  display: grid;
-  grid-template-columns: repeat(2,1fr);
-  gap: 12px;
-  padding: 15px;
-}
-
-.jogo {
-  background: #302039;
-  padding: 20px 10px;
-  border-radius: 15px;
-  text-align: center;
-  border: 1px solid #64426e;
-}
-
-.jogo .emoji {
-  font-size: 45px;
-}
-
-button {
-  background: linear-gradient(90deg,#e9a32e,#f3d16b);
-  color: #24112f;
-  border: none;
-  border-radius: 9px;
-  padding: 12px;
-  font-weight: bold;
-  cursor: pointer;
-  width: 100%;
-  margin-top: 10px;
-}
-
-button:disabled {
-  opacity: .5;
-}
-
-.area {
-  background: #302039;
-  margin: 15px;
-  padding: 20px;
-  border-radius: 15px;
-  text-align: center;
-}
-
-.resultado {
-  font-size: 25px;
-  color: #f4cc61;
-  margin: 15px;
-  min-height: 35px;
-}
-
-footer {
-  text-align: center;
-  padding: 25px;
-  color: #aa91b5;
-  font-size: 12px;
-}
-</style>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Accessible rating example</title>
+  <link rel="stylesheet" type="text/css" href="starability-minified/starability-all.min.css"/>
 </head>
 
 <body>
+  <h1>Starability.css example</h1>
+  <h2>Rating example</h2>
+  <form>
+    <!-- Change starability-basic to different class to see animations. -->
+    <fieldset class="starability-basic">
+      <legend>Basic star rating:</legend>
+      <input type="radio" id="no-rate" class="input-no-rate" name="rating" value="0" checked aria-label="No rating." />
 
-<header>
-  <div class="logo">♥ LOVE BET</div>
-  <div class="saldo">
-    Créditos: <span id="saldo">1000</span>
-  </div>
-</header>
+      <input type="radio" id="rate1" name="rating" value="1" />
+      <label for="rate1">1 star.</label>
 
-<section class="banner">
-  <h1>SEJA BEM-VINDO!</h1>
-  <p>Entre no mundo de diversão da LOVE BET.</p>
-  <p>🎮 Jogos demonstrativos com créditos fictícios</p>
-</section>
+      <input type="radio" id="rate2" name="rating" value="2" />
+      <label for="rate2">2 stars.</label>
 
-<h2>🎰 NOSSOS JOGOS</h2>
+      <input type="radio" id="rate3" name="rating" value="3" />
+      <label for="rate3">3 stars.</label>
 
-<section class="jogos">
+      <input type="radio" id="rate4" name="rating" value="4" />
+      <label for="rate4">4 stars.</label>
 
-  <div class="jogo">
-    <div class="emoji">🎰</div>
-    <h3>Caça-níquel</h3>
-    <p>Teste sua sorte!</p>
-    <button onclick="abrirJogo('slots')">
-      JOGAR
-    </button>
-  </div>
+      <input type="radio" id="rate5" name="rating" value="5" />
+      <label for="rate5">5 stars.</label>
 
-  <div class="jogo">
-    <div class="emoji">🎡</div>
-    <h3>Roleta</h3>
-    <p>Gire a roleta!</p>
-    <button onclick="abrirJogo('roleta')">
-      JOGAR
-    </button>
-  </div>
+      <span class="starability-focus-ring"></span>
+    </fieldset>
+  </form>
 
-</section>
-
-<section class="area" id="areaJogo">
-  <h2>Escolha um jogo</h2>
-  <p>Seus jogos aparecerão aqui.</p>
-</section>
-
-<footer>
-  LOVE BET © 2026
-  <br><br>
-  Ambiente demonstrativo. Créditos sem valor monetário.
-</footer>
-
-<script>
-let creditos = 1000;
-
-function atualizarSaldo() {
-  document.getElementById("saldo").textContent = creditos;
-}
-
-function abrirJogo(tipo) {
-  const area = document.getElementById("areaJogo");
-
-  if (tipo === "slots") {
-    area.innerHTML = `
-      <h2>🎰 CAÇA-NÍQUEL</h2>
-      <p>Uma rodada custa 10 créditos fictícios.</p>
-      <div class="resultado" id="resultado">
-        🍒 | ⭐ | 🍋
-      </div>
-      <button onclick="girarSlots()">GIRAR</button>
-    `;
-  }
-
-  if (tipo === "roleta") {
-    area.innerHTML = `
-      <h2>🎡 ROLETA</h2>
-      <p>Uma rodada custa 10 créditos fictícios.</p>
-      <div class="resultado" id="resultado">
-        🎡
-      </div>
-      <button onclick="girarRoleta()">GIRAR ROLETA</button>
-    `;
-  }
-}
-
-function girarSlots() {
-  if (creditos < 10) {
-    alert("Créditos insuficientes!");
-    return;
-  }
-
-  creditos -= 10;
-
-  const simbolos = ["🍒","⭐","🍋","💎","7️⃣"];
-
-  const a = simbolos[Math.floor(Math.random()*5)];
-  const b = simbolos[Math.floor(Math.random()*5)];
-  const c = simbolos[Math.floor(Math.random()*5)];
-
-  let premio = 0;
-
-  if (a === b && b === c) {
-    premio = 100;
-  } else if (a === b || b === c || a === c) {
-    premio = 20;
-  }
-
-  creditos += premio;
-  atualizarSaldo();
-
-  document.getElementById("resultado").textContent =
-    `${a} | ${b} | ${c}`;
-
-  if (premio > 0) {
-    alert("Você ganhou " + premio + " créditos fictícios!");
-  }
-}
-
-function girarRoleta() {
-  if (creditos < 10) {
-    alert("Créditos insuficientes!");
-    return;
-  }
-
-  creditos -= 10;
-
-  const numero = Math.floor(Math.random()*37);
-
-  const cores = {
-    0: "Verde",
-    1: "Vermelho",
-    2: "Preto",
-    3: "Vermelho",
-    4: "Preto",
-    5: "Vermelho",
-    6: "Preto"
-  };
-
-  const cor = numero === 0
-    ? "Verde"
-    : numero % 2 === 0 ? "Preto" : "Vermelho";
-
-  const premio = numero === 0 ? 100 : 0;
-
-  creditos += premio;
-  atualizarSaldo();
-
-  document.getElementById("resultado").textContent =
-    numero + " - " + cor;
-
-  if (premio > 0) {
-    alert("Você ganhou 100 créditos fictícios!");
-  }
-}
-</script>
-
+  <h2>Static result example</h2>
+  <!-- The result is based on the 'data-rating' value. Change the value to see the different static rating. -->
+  <h3>Movie name</h3>
+  <p class="starability-result" data-rating="3">
+    Rated: 3 stars
+  </p>
 </body>
 </html>
-
