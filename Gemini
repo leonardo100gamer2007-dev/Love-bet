@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LOVE BET — Cassino & Jogos Rápidos</title>
+  <style>
+    :root {
+      --bg-dark: #090305;
+      --bg-card: #16070b;
+      --bg-card-2: #220910;
+      --crimson: #7a0c1d;
+      --crimson-bright: #b91c1c;
+      --crimson-glow: rgba(185, 28, 28, 0.45);
+      --gold: #f59e0b;
+      --gold-bright: #fbbf24;
+      --text: #fff5f5;
+      --muted: #c9a3ab;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --border: rgba(239, 68, 68, 0.24);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #28060d 0%, var(--bg-dark) 62%);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.94) translateY(8px); }
+      70% { opacity: 1; transform: scale(1.02) translateY(-1px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px) rotate(-1deg); }
+      40% { transform: translateX(7px) rotate(1deg); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+
+    @keyframes pulseWin {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.65); transform: scale(1); }
+      50% { box-shadow: 0 0 22px 4px rgba(251, 191, 36, 0.9); transform: scale(1.04); }
+    }
+
+    @keyframes boltFlash {
+      0%, 92%, 100% { opacity: 0.35; filter: drop-shadow(0 0 6px rgba(127, 29, 29, 0.7)); }
+      94% { opacity: 0.95; filter: drop-shadow(0 0 18px rgba(220, 38, 38, 0.95)); }
+      96% { opacity: 0.45; }
+      98% { opacity: 0.85; }
+    }
+
+    .pop-in { animation: popIn 0.35s ease forwards; }
+    .shake { animation: shake 0.4s ease; }
+    .pulse-win { animation: pulseWin 0.9s infinite; }
+
+    /* HEADER */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(12, 3, 6, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .logo-badge {
+      background: linear-gradient(145deg, #450610, #880e20 55%, #2b0309);
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      box-shadow: 0 0 18px rgba(136, 14, 32, 0.65), inset 0 1px 1px rgba(255,255,255,0.2);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      font-size: 1.05rem;
+      color: #ffe4e6;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pill {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 0.88rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .balance-val {
+      color: var(--gold-bright);
+      font-weight: 800;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      transition: transform 0.14s ease, filter 0.14s ease, opacity 0.14s ease;
+      color: var(--text);
+    }
+
+    button:hover:not(:disabled) {
+      transform: translateY(-1px);
+      filter: brightness(1.08);
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #991b1b, #5c0915);
+      border: 1px solid rgba(248, 113, 113, 0.35);
+      box-shadow: 0 4px 14px rgba(153, 27, 27, 0.35);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #f59e0b, #b45309);
+      color: #140900;
+    }
+
+    .btn-ghost {
+      background: var(--bg-card-2);
+      border: 1px solid var(--border);
+    }
+
+    select, input {
+      background: #100407;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    select:focus, input:focus {
+      border-color: var(--crimson-bright);
+    }
+
+    /* MAIN CONTAINER */
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    /* DARK LIGHTNING BANNER */
+    .hero-banner {
+      position: relative;
+      overflow: hidden;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #27040b 0%, #120206 55%, #2d050e 100%);
+      border: 1px solid rgba(220, 38, 38, 0.35);
+      padding: 28px 24px;
+      margin-bottom: 22px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+    }
+
+    .hero-banner svg.bolts {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      animation: boltFlash 6s infinite;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .hero-content h1 {
+      font-size: clamp(1.5rem, 3.2vw, 2.3rem);
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.9);
+    }
+
+    .hero-content p {
+      color: var(--muted);
+      margin-top: 6px;
+      max-width: 620px;
+      font-size: 0.95rem;
+    }
+
+    /* TABS */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, #b91c1c, #6b0916);
+      border-color: rgba(251, 191, 36, 0.45);
+      box-shadow: 0 0 16px var(--crimson-glow);
+    }
+
+    /* CARDS & LOBBY */
+    .card {
+      background: linear-gradient(180deg, var(--bg-card) 0%, #100408 100%);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+    }
+
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 18px;
+    }
+
+    .game-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .game-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(239, 68, 68, 0.55);
+    }
+
+    .game-thumb {
+      height: 120px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.6rem;
+      background: radial-gradient(circle, #4c0713 0%, #190409 100%);
+      border: 1px solid rgba(239, 68, 68, 0.25);
+    }
+
+    /* GAME STAGE */
+    .game-layout {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 860px) {
+      .game-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .slot-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      background: #0b0205;
+      padding: 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      margin: 16px 0;
+    }
+
+    .slot-cell {
+      height: 82px;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #21070d, #120307);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.1rem;
+      user-select: none;
+    }
+
+    .slot-cell.win {
+      border-color: var(--gold-bright);
+      background: radial-gradient(circle, #5c121e, #24060c);
+    }
+
+    .mines-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin: 16px 0;
+    }
+
+    .mine-tile {
+      aspect-ratio: 1;
+      border-radius: 10px;
+      background: linear-gradient(145deg, #2d0912, #150408);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      font-size: 1.35rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mine-tile.revealed-gem {
+      background: linear-gradient(145deg, #14532d, #052e16);
+      border-color: #4ade80;
+    }
+
+    .mine-tile.revealed-bomb {
+      background: linear-gradient(145deg, #7f1d1d, #450a0a);
+      border-color: #f87171;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-top: 12px;
+    }
+
+    .status-box {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 10px;
+      background: #0d0306;
+      border: 1px solid var(--border);
+      font-size: 0.92rem;
+      min-height: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* AFFILIATE & CHEST */
+    .progress-wrap {
+      background: #0b0205;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      height: 16px;
+      overflow: hidden;
+      margin: 8px 0 14px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #991b1b, #f59e0b);
+      transition: width 0.35s ease;
+    }
+
+    .chest-box {
+      margin-top: 14px;
+      padding: 18px;
+      border-radius: 14px;
+      background: radial-gradient(circle at top, #3b0812, #140307);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      text-align: center;
+    }
+
+    .history-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 260px;
+      overflow-y: auto;
+      margin-top: 10px;
+    }
+
+    .history-item {
+      font-size: 0.84rem;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: #0e0306;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* MODAL */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 80;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--bg-card);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      border-radius: 16px;
+      padding: 22px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #1e060c;
+      border: 1px solid var(--gold);
+      color: var(--text);
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      z-index: 100;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
+      display: none;
+    }
+
+    .toast.show {
+      display: block;
+      animation: popIn 0.25s ease;
+    }
+
+    .muted { color: var(--muted); }
+    .win-txt { color: var(--success); font-weight: 700; }
+    .loss-txt { color: var(--danger); font-weight: 700; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand" onclick="switchTab('lobby')">
+      <div class="logo-badge">⚡ LOVE BET</div>
+    </div>
+
+    <div class="header-controls">
+      <div class="pill">
+        <span>👤</span>
+        <strong id="playerNameLabel">Visitante</strong>
+      </div>
+
+      <div class="pill">
+        <span>Saldo:</span>
+        <span class="balance-val" id="balanceLabel">R$ 1.000,00</span>
+      </div>
+
+      <button class="btn-gold" onclick="addDemoBalance(500)">+ R$ 500</button>
+
+      <div class="pill">
+        <label for="rtpSelect">RTP:</label>
+        <select id="rtpSelect" onchange="changeRtp(this.value)">
+          <option value="low" selected>Baixo (Casa forte)</option>
+          <option value="medium">Médio</option>
+          <option value="high">Alto (Teste)</option>
+        </select>
+      </div>
+
+      <button class="btn-ghost" id="musicBtn" onclick="toggleMusic()" title="Música de fundo">🎵 Música: OFF</button>
+      <button class="btn-ghost" id="sfxBtn" onclick="toggleSfx()" title="Efeitos sonoros">🔊 SFX: ON</button>
+      <button class="btn-primary" onclick="openAuthModal()">Conta / Cadastro</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- DARK LIGHTNING BANNER -->
+    <section class="hero-banner pop-in">
+      <svg class="bolts" viewBox="0 0 1200 220" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="darkBolt" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#3b050e" />
+            <stop offset="50%" stop-color="#991b1b" />
+            <stop offset="100%" stop-color="#220207" />
+          </linearGradient>
+        </defs>
+        <polyline points="80,0 135,68 102,75 16
